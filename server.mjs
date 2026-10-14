@@ -461,6 +461,11 @@ const server = http.createServer((req, res) => {
       uptimeSec: Math.round(process.uptime()),
     });
   }
+  // Upgrade offers made at the gate and how many were taken up, for revenue reporting.
+  if (pathname === "/api/upgrades") {
+    const { offers, upgrades } = world.counters;
+    return sendJson(res, 200, { offers, accepted: upgrades, acceptanceRate: offers ? upgrades / offers : null });
+  }
   return serveStatic(req, res);
 });
 
