@@ -19,6 +19,7 @@ import * as flags from "./lib/flags.mjs";
 import { Autopilot } from "./lib/autopilot.mjs";
 import * as ops from "./lib/ops.mjs";
 import { World, TUNING } from "./sim/world.mjs";
+import { EXPRESS_BOARDING_FLAG } from "./sim/boarding.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(HERE, "public");
@@ -402,6 +403,14 @@ const MIME = {
   ".ico": "image/x-icon",
 };
 
+// True while enable-express-boarding has recently evaluated true for at least
+// one passenger. Reads the evaluations recorded as passengers clear security,
+// so the route adds no evaluations of its own.
+function expressBoardingLive() {
+  const f = flags.snapshot().flags.find((x) => x.key === EXPRESS_BOARDING_FLAG);
+  return Boolean(f && f.trueCount > 0);
+}
+
 function sendJson(res, status, body) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   res.end(JSON.stringify(body));
@@ -434,6 +443,12 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
   if (pathname === "/api/state") return sendJson(res, 200, state());
+  // Per-lane boarding counts and average gate-to-seat time, for gate operations.
+  // Served only while enable-express-boarding is on for some passengers.
+  if (pathname === "/api/lanes") {
+    if (!expressBoardingLive()) return sendJson(res, 404, { error: "not found" });
+    return sendJson(res, 200, { since: "start", lanes: world.laneStats() });
+  }
   if (pathname === "/api/health") {
     return sendJson(res, 200, {
       ok: true,
