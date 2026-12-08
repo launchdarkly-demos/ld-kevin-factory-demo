@@ -72,10 +72,11 @@ stray_commits() {
     author="$(git log -1 --format='%an' "$sha")"
     email="$(git log -1 --format='%ae' "$sha")"
     subject="$(git log -1 --format='%s' "$sha")"
-    # The GitHub App has signed its commits as "Vega <vega@launchdarkly.com>"
-    # and as "LaunchDarkly <noreply@launchdarkly.com>".
-    case "$author" in *Vega*|LaunchDarkly) continue ;; esac
-    case "$email" in vega@launchdarkly.com|noreply@launchdarkly.com) continue ;; esac
+    # The GitHub App has signed its commits as "Vega <vega@launchdarkly.com>",
+    # as "LaunchDarkly <noreply@launchdarkly.com>", and since November 2026 as
+    # "launchdarkly[bot] <241174538+launchdarkly[bot]@users.noreply.github.com>".
+    case "$author" in *Vega*|LaunchDarkly|"launchdarkly[bot]") continue ;; esac
+    case "$email" in vega@launchdarkly.com|noreply@launchdarkly.com|*"+launchdarkly[bot]@users.noreply.github.com") continue ;; esac
     case "$subject" in "Add an express boarding lane"*|"Offer paid upgrades"*|"Merge pull request"*) continue ;; esac
     echo "$(git rev-parse --short "$sha") $subject"
   done
