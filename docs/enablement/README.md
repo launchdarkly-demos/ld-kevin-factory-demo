@@ -43,7 +43,7 @@ Integrations page and its account settings are an alpha. Say so.
 | 45–55 | Objections, live | Pairs | Each SE answers two objections out loud |
 | 55–60 | Your turn: practice slots and certification | Lead | Every SE books a 30-minute practice slot |
 
-The demo block runs long if the classifier takes its full four minutes twice.
+The demo block runs long if the classifier is slow twice (two minutes each on 2026-12-08; four in October).
 Pre-merge act 1 before the session (see the runbook) and the live portion is
 act 2 only, about 12 minutes, which leaves room for questions.
 
@@ -76,8 +76,7 @@ uses the certification checklist in the runbook. Sign-off requires:
 ## Changed since this kit was written (inspected 2026-12-08)
 
 The kit was written against the October 2026 alpha. The product has moved;
-the pages here are updated for names and navigation, but the beats marked
-below describe behaviour that has not been rehearsed since.
+the pages here are updated to match.
 
 | Then | Now |
 |---|---|
@@ -89,7 +88,6 @@ below describe behaviour that has not been rehearsed since.
 | Any repository | Private repositories only |
 | | Proposals carry a confidence and a risk level |
 
-Not yet rehearsed: talk track block 1c and 2c ("the handoff is one switch")
-and the "Fully automatic" caveat. If the release now starts by itself after
-merge, the handoff line becomes "the merge is the handoff"; rewrite those
-beats after one live run.
+Rehearsed end to end on 2026-12-08 (PRs #22 and #23): both releases started
+by themselves after the merge and deploy, act 1 reached CRUISE and act 2
+rolled back in the 25% stage. The talk track and timings reflect that run.

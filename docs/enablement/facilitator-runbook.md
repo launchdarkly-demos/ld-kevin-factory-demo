@@ -38,7 +38,7 @@ not getting caught out in front of a room.
       read from the back.
 - [ ] Decide: act 1 live or pre-merged. Pre-merged is the default for a
       60-minute session.
-- [ ] If pre-merging: Operate > PR 1, Approve, Merge, Turn on serving
+- [ ] If pre-merging: Operate > PR 1, Approve, Merge, then wait for
       baseline, let it reach CRUISE. Leave the PR conversation open in a tab; you will
       walk through it instead of waiting for it.
 - [ ] Optional: start `scripts/capture.sh 10` in a second terminal to record.
@@ -50,10 +50,11 @@ not getting caught out in front of a room.
 | App never reacts to the PR (no 👀 in 2 minutes) | Repo switches off, repo public, PR is a draft, or app install changed | Project settings > Automations: check Auto-flag and Auto-release are on for the project and the repo; `@launchdarkly plan` for a draft | 1 min |
 | App reacts (👀 then 🚀) but never posts a plan | Auto-flag is switched off for the project (Project settings > Automations; before November 2026 this was an account-wide switch). The switch is shared across the whole account; someone else can turn it off | Turn account-wide auto-flagging back on, then `@launchdarkly plan` on the PR. Check this switch in the hour-before list | 1 min |
 | "LaunchDarkly suggests no changes" | Classifier found nothing to protect | Reply `@launchdarkly refine gate this behind a boolean flag per CLAUDE.md`; plan arrives in ~90 s. Say "judgment, not a regex" | 2 min |
-| App asks a question instead of planning | Its policy lookup failed | Reply `@launchdarkly` and name the policy and environment; it replans | 2 min |
+| App asks a question instead of planning | It could not find a default release plan | Check Project settings > Release settings has both defaults, then `@launchdarkly replan` | 2 min |
 | Tape stays empty 30 s after merge | Deck has not self-deployed yet, or cannot (banner says why: not on `main`, or local changes) | Wait for "restarting on the new code" in the flight log, or Operate > Redeploy (`scripts/deploy.sh`) | 30 s |
-| Flag on, tape jumps to 100% immediately | Flag switched on by hand with the default rule left on Treatment (Operate > Turn on, serve baseline avoids this) | Set default rule to Control and save. Release will not start on its own after this; use the Release button | 1 min |
-| Flag on with Control, nothing after a minute | Automatic start did not fire (intermittent) | Targeting page: Release, Review and save, Save. Pre-filled from the policy | 30 s |
+| Deployed, but no release after three minutes | No default flag release plan or environment release plan, or Auto-release off for the repo | Operate > Turn on, serve baseline, then fix the settings before the next run | 1 min |
+| Tape jumps to 100% immediately | Someone switched the flag on by hand with the default rule serving the new behaviour | Leave the flag alone during the demo; the release turns it on itself | 1 min |
+| Open PR 2 fails with a conflict | The App gated something on PR 1 next to a line PR 2 edits | Reset and rerun; report it so the PR 2 patch can be moved | 5 min |
 | "Plan applied" mentions a duplicate flag in another project | App created a stray flag in the account's `default` project | Ignore during the demo; archive it afterwards | 0 |
 | Deck unresponsive or port in use | Wedged process | `scripts/deploy.sh --no-pull`; in Demo Depot, restart the instance | 10 s |
 | Operate action fails with "patch … does not apply onto main" | `main` still carries the previous run | Operate > Reset, then retry | 1 min |
@@ -98,13 +99,13 @@ About 30 seconds. Then archive any stray flag in the `default` project.
 - [ ] Three objections answered; none included pricing or dates.
 - [ ] Reset the environment for the next person.
 
-## Timings to quote (observed, October 2026)
+## Timings to quote (observed, 8 December 2026)
 
 | Beat | Typical |
 |---|---|
 | PR open to app reaction | under 30 s |
-| PR open to plan | 3.5 to 4 min |
-| Approve to "Plan applied" with commit | about 2 min |
-| Flag on to release start | under 1 min when automatic |
-| Act 1 rollout to CRUISE | about 4 min |
-| Act 2 start to rollback | about 2.5 min, in the 25% stage |
+| PR open to plan | about 2 min |
+| Approve to "Plan applied" with commit | about 1.5 min |
+| Deploy to release start (no action needed) | 1.5 to 2 min |
+| Act 1 rollout to CRUISE | about 4.5 min |
+| Act 2 start to rollback | about 2 min, in the 25% stage |

@@ -88,8 +88,10 @@ to environment release plans (not as defaults). These are in the OpenAPI spec
 | `POST /api/v2/projects/{key}/flag-release-plans` | Ordered environments, each with `environmentReleasePlanKey` and `triggerType` (`flag_eval`, `webhook`, `manual`, `promotion`). `default: true` is a 400 if the project already has a default. Shape: `flagReleasePlan()`. |
 | `POST /api/v2/projects/{key}/automated-rollout-configs/signal-deploy` | The `webhook` trigger's deploy signal (`repoFullName`, `environmentKey`, `deploymentTrigger` = merge commit). Not used by the demo. |
 
-The GETs were run against the demo project on 2026-12-08; the writes are
-taken from the spec and have not been run yet. Metrics use the public
+Run against the demo project on 2026-12-08: the GETs and the flag release
+plan POST. The environment release plan POST and the default PUT are taken
+from the spec (the demo project's plan was migrated and its default set in
+the UI), so a Depot launch is their first real run. Metrics use the public
 `POST /api/v2/metrics/{key}`.
 
 ## Verified on 2026-10-21 (before the November 2026 product changes)

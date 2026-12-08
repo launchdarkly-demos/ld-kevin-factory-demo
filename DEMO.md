@@ -19,10 +19,10 @@ Everything you do during the demo is a button in the deck's **Operate** menu (to
 ## The story (about 15 minutes)
 
 1. **Open the deck.** Everyone is blue: no flags, baseline behaviour. Talk about the release plan and the metrics it watches (Operate shows the repo and project this launch owns).
-2. **Open PR 1** (Operate > PR 1 express lane). Within a minute the App reacts; about four minutes later it posts a proposal: one boolean flag plus a release that follows the project's default flag release plan.
-3. **Approve** (Operate > Approve posts `@launchdarkly approve`). About two minutes later: "Plan applied", a commit from the App wrapping the lane behind the flag, flag created off in LaunchDarkly.
+2. **Open PR 1** (Operate > PR 1 express lane). Within a minute the App reacts; about two minutes later it posts a proposal: one boolean flag plus a release that follows the project's default flag release plan.
+3. **Approve** (Operate > Approve posts `@launchdarkly approve`). About ninety seconds later: "Plan applied", a commit from the App wrapping the lane behind the flag, flag created off in LaunchDarkly.
 4. **Merge and deploy.** Operate > Merge. The container runs a live clone of your repo's `main`, so within 30 seconds the flight log reads "main moved to …: deploying" and the deck restarts on the merged code. That is the deploy. Operate > Redeploy forces it.
-5. **The release starts by itself.** The flag release plan's trigger is `flag_eval`, so once the merged code evaluates the flag the Release tab shows phase 1 in progress and the deck's lamp reads CLIMB. If nothing has started two minutes after the deploy, Operate > Turn on, serve baseline starts it the way the product worked before November 2026. Passengers turn gold as the rollout climbs.
+5. **The release starts by itself.** The flag release plan's trigger is `flag_eval`, so one and a half to two minutes after the deploy the Release tab shows phase 1 in progress and the deck's lamp reads CLIMB. Do not turn the flag on by hand; Operate > Turn on, serve baseline is only a fallback if nothing has started after three minutes. Passengers turn gold as the rollout climbs.
 6. **PR 2** (gate upgrade offers) regresses a guardrail. Watch autopilot roll it back.
 
 ## Created during the demo
@@ -58,7 +58,6 @@ Nothing is seeded. Flags are created live and must not be pre-created.
 
 ## Known limitations
 
-- The auto-start of the release after merge (step 5) has not been rehearsed since the November 2026 product changes.
 - Not pausable: a stop deletes this launch's repo, so the timers terminate instead of pausing.
-- The GitHub App has not yet been observed planning a PR on a template copy; it should, because the copy is an ordinary repo in an org where the App is installed.
+- Rehearsed end to end on 2026-12-08 in the template repo itself. A Depot launch (private copy, plans created by the instance) has not been run since the November 2026 product changes.
 - Orphaned `ld-flight-deck-*` repos (an instance that never stopped cleanly) are harmless; delete them by hand or with `scripts/provision-launch.sh <id> --teardown`.

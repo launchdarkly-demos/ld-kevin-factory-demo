@@ -75,20 +75,20 @@ LaunchDarkly, the flag exists, off, with a release pipeline attached to the PR.
 value, test style. Those rules live in a markdown file in the repo. Change the
 file, change the behaviour."
 
-### Block 1d. Merge, deploy, hand off (2 minutes)
+### Block 1d. Merge and deploy (2 minutes)
 
 **Say.** "Merge. The deck deploys itself when it sees main move; watch the
-flight log. The flag is off, so nothing changed for a passenger yet. The
-handoff is one switch: the engineer turns the flag on, still serving the
-baseline. That tells autopilot the code is live."
+flight log. The flag is off, so nothing changed for a passenger yet. There
+is no switch to flip: the release plan says "start when the deployed code
+evaluates the flag", so the merge and the deploy are the handoff."
 
 **Do.** Operate > Merge. Wait for "restarting on the new code" in the flight
-log (about 30 seconds; Operate > Redeploy if impatient). Operate > Turn on,
-serve baseline (or in LaunchDarkly: flag on, default rule to Control, save).
-If the release hasn't started within a minute, click Release on the
-targeting page and Save; the form is pre-filled from the policy.
+log (about 30 seconds; Operate > Redeploy if impatient). Then wait: the release
+starts by itself one and a half to two minutes after the deploy. Fill the
+gap with the release plan or the App's commit. Only if nothing has started
+after three minutes, Operate > Turn on, serve baseline.
 
-**They see.** Within a minute the flag's Release tab reads "Release phase 1 of
+**They see.** The flag's Release tab reads "Release phase 1 of
 1, In progress". On the deck, the first gold passengers appear as they clear
 security, and the lamp reads CLIMB.
 
@@ -127,10 +127,10 @@ diff."
 
 **They see.** The plan with the warning, the flag, and the release config.
 
-### Block 2c. Approve, merge, deploy, flag on (3 minutes)
+### Block 2c. Approve, merge, deploy (3 minutes)
 
 **Do.** Operate > Approve, wait for "Plan applied", Merge, wait for the
-self-deploy, flag on with Control. Release button if needed.
+self-deploy. The release starts by itself within two minutes.
 
 **They see.** Everyone on the floor drops from gold to blue: the new rolling
 flag now decides the colour. Then the first gold passengers again, this time
@@ -181,6 +181,6 @@ it back when it did."
 ## Phrases to avoid
 
 - Anything about pricing, packaging, or dates. Route to the AE.
-- "Fully automatic." The handoff (flag on) and the approval are human steps,
-  and that is the design. Say "automates the mechanics, keeps the decisions".
+- "Fully automatic." The approval and the merge are human steps, and that
+  is the design. Say "automates the mechanics, keeps the decisions".
 - Competitor names.

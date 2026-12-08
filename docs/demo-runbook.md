@@ -60,13 +60,13 @@ log, so the room sees "opened PR #22" next to the passengers.
 ## Act 1: express boarding lane (lands)
 
 1. Operate > **PR 1 express lane** (or `scripts/open-pr.sh 1`). Opens the PR from the stored patch.
-2. Within a minute the GitHub App reacts with eyes. About four minutes later it
+2. Within a minute the GitHub App reacts with eyes. About two minutes later it
    posts a proposal with a confidence and a risk level: one boolean flag, plus
    a release that follows the project's default flag release plan. Talking
    points while waiting: the deck, the release plan, the metrics it watches.
 3. Operate > **Approve** on the PR row (posts `@launchdarkly approve`, which
    approves the flag and the release together; `approve flag` and
-   `approve release` do them one at a time). About two minutes later: "Plan
+   `approve release` do them one at a time). About ninety seconds later: "Plan
    applied", a commit from the App wrapping the lane behind the flag, flag
    created off in LaunchDarkly.
 4. Operate > **Merge**. Within about 30 seconds the deck notices `main` moved, pulls,
@@ -77,15 +77,12 @@ log, so the room sees "opened PR #22" next to the passengers.
    banner and leaves it to you.
 5. **Nothing to do: the release starts by itself.** The flag release plan's
    trigger is `flag_eval`: once the pull request is merged, the release
-   begins as soon as the deployed code evaluates the flag in Production, and
-   the deck evaluates it for every passenger. The Release tab shows phase 1
-   in progress and the deck's lamp reads **CLIMB**.
-   This step has not been rehearsed since the product changed in November
-   2026. Before then the release only started when someone turned the flag on
-   serving the baseline, and Operate > **Turn on, serve baseline** on the flag
-   row still does that in one semantic patch; use it if the release has not
-   started two minutes after the deploy. `@launchdarkly approve release` on
-   the pull request is the other documented way to start it.
+   begins after the deployed code evaluates the flag in Production, and the
+   deck evaluates it for every passenger. Expect a gap of one and a half to
+   two minutes between the deploy and the start; the lamp reads TAXI with
+   "off for everyone" until then, and **CLIMB** once it starts. Do not turn
+   the flag on by hand. If nothing has started after three minutes,
+   Operate > **Turn on, serve baseline** on the flag row is the fallback.
 6. Watch: 10% at once, 25% at +1 min, 50% at +2, 100% and **CRUISE** at
    about +4. New-path boarding time about 4 simulated minutes against 5.5.
    Passengers turn gold as they clear security, so the new path is visible for
@@ -116,7 +113,10 @@ log, so the room sees "opened PR #22" next to the passengers.
   `@launchdarkly refine`), or reply by hand with `@launchdarkly refine gate
   this behind a boolean flag per CLAUDE.md`.
 - Release tab stuck at "Not ready": the deck has not evaluated the flag yet
-  (wait for the self-deploy), or use Operate > Turn on, serve baseline.
+  (wait for the self-deploy, then up to two minutes).
+- Open PR 2 fails with a conflict: the App's commit on PR 1 touched a line
+  next to one PR 2 edits. Move that hunk in `demo/patches/pr2-upgrade-offers.patch`
+  and run `scripts/update-demo-branches.sh`.
 - Deck shows "offline": `LD_SDK_KEY` missing from `.env`.
 - Altitude tape stays empty after merge: wait 30 seconds for the self-deploy,
   or Operate > Redeploy (`scripts/deploy.sh`). An orange banner that stays up means the deck
@@ -143,8 +143,8 @@ after which monitoring stops. The deck runs 8 passengers a second
 
 | Beat | Minutes |
 |---|---|
-| PR open to plan | ~4 |
-| Approve to "Plan applied" | ~2 |
-| Deploy to release start | ~1 (not re-timed) |
-| Act 1 rollout to cruise | ~4 |
+| PR open to plan | ~2 |
+| Approve to "Plan applied" | ~1.5 |
+| Deploy to release start | 1.5 to 2 |
+| Act 1 rollout to cruise | ~4.5 |
 | Act 2 rollout to rollback | ~2 |

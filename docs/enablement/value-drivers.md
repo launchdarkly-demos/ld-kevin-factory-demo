@@ -80,8 +80,8 @@ pricing, and timelines, route to the AE. Don't improvise.
 
 Say these unprompted when they fit; they build trust.
 
-- It is not fully hands-off. A human approves the plan and a human turns the
-  flag on when the deploy is live. Those are the two decisions worth keeping.
+- It is not fully hands-off. A human approves the plan and a human merges
+  the pull request. Those are the two decisions worth keeping.
 - It does not deploy your code. The deploy is yours. The release is the flag
   operation afterwards.
 - It does not replace monitoring. It consumes the metrics you already send to
@@ -96,14 +96,14 @@ an endpoint for exactly this reason; it passes unaided. If you improvise a PR
 and it declines, reply `@launchdarkly refine gate this behind a boolean flag
 per CLAUDE.md` and it will.
 
-**Why didn't the release start after I turned the flag on?**
-Two checks. First: did you deploy? The deck shows an orange banner if it is
-running code behind `main`. Second: is the default rule serving Control? The
-app creates the flag with Treatment as the on-variation; flipping the switch
-alone releases to 100%. If both are right and nothing happens within a
-minute, click Release on the targeting page and Save; the form is pre-filled
-from the policy. In our runs the automatic start has been intermittent; this
-is logged with the product team.
+**Why didn't the release start after the merge?**
+Three checks. First: did you deploy? The release waits for the merged code to
+evaluate the flag, and the deck shows an orange banner if it is running code
+behind `main`. Second: give it two minutes; that is the normal gap. Third:
+does the project have a default flag release plan, and Production a default
+environment release plan (Project settings > Release settings)? Without both
+there is nothing to start. Operate > Turn on, serve baseline is the manual
+fallback.
 
 **Why did everyone turn blue when act 2 started?**
 A rolling flag decides the colour. Act 1's flag has landed, so its passengers
