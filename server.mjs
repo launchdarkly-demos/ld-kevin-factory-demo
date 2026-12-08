@@ -19,7 +19,7 @@ import * as flags from "./lib/flags.mjs";
 import { Autopilot } from "./lib/autopilot.mjs";
 import * as ops from "./lib/ops.mjs";
 import { World, TUNING } from "./sim/world.mjs";
-import { EXPRESS_BOARDING_FLAG } from "./sim/boarding.mjs";
+import { EXPRESS_BOARDING_FLAG, GATE_UPGRADE_OFFERS_FLAG } from "./sim/boarding.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(HERE, "public");
@@ -411,6 +411,13 @@ function expressBoardingLive() {
   return Boolean(f && f.trueCount > 0);
 }
 
+// True while enable-gate-upgrade-offers has recently evaluated true for at
+// least one passenger, read from recorded evaluations like expressBoardingLive.
+function gateUpgradeOffersLive() {
+  const f = flags.snapshot().flags.find((x) => x.key === GATE_UPGRADE_OFFERS_FLAG);
+  return Boolean(f && f.trueCount > 0);
+}
+
 function sendJson(res, status, body) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   res.end(JSON.stringify(body));
@@ -463,6 +470,7 @@ const server = http.createServer((req, res) => {
   }
   // Upgrade offers made at the gate and how many were taken up, for revenue reporting.
   if (pathname === "/api/upgrades") {
+    if (!gateUpgradeOffersLive()) return sendJson(res, 404, { error: "not found" });
     const { offers, upgrades } = world.counters;
     return sendJson(res, 200, { offers, accepted: upgrades, acceptanceRate: offers ? upgrades / offers : null });
   }
