@@ -76,9 +76,14 @@ test("demo PRs open in a history-less copy by cherry-picking the template's demo
   const tree = git(["ls-tree", "-r", "--name-only", pr2.branch], bare).split("\n");
   assert.ok(tree.includes("sim/boarding.mjs"));
 
-  // Without the template, the patch path still works on a repo that has the history.
+  // The template itself has no template remote: it cherry-picks its own demo branches,
+  // which survives the App's commits on main where the stored patch would not.
   const noTemplate = { ...cfg, gitTemplateRemote: "", gitRemote: template };
   git(["checkout", "--quiet", "-B", "main", git(["rev-parse", "HEAD"], process.cwd())], template);
+  assert.equal(pushDemoBranch(noTemplate, 1).how, "cherry-pick of demo/pr1");
+
+  // With no demo branches anywhere, the patch path still works on a repo that has the history.
+  git(["branch", "-D", "demo/pr1", "demo/pr2"], template);
   assert.equal(pushDemoBranch(noTemplate, 1).how, "patch");
 
   // With no demo-baseline tag, the baseline is main's root commit; with a ref, that ref.
