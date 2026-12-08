@@ -5,10 +5,10 @@
 Teams already ship behind flags. What they don't have is a consistent answer
 to the dozen decisions that follow a merge: which flag, wired where, tested
 how, released to whom, at what pace, watched by which metrics, pulled back by
-whom. Release AutoPilot gives those decisions two homes. The GitHub App
+whom. Release Autopilot gives those decisions two homes. The GitHub App
 handles the mechanics inside the pull request: it decides whether a change
 needs a flag, creates it, wraps the code, writes the tests for both states,
-and records a release plan. The release policy, written once by the platform
+and records a release. The release plan, written once by the platform
 team, decides how that release runs: progressive or guarded, which steps,
 which metrics, whether to roll back on its own. Developers approve a plan and
 flip a switch when the deploy is live. Everything else is consistent across
@@ -18,7 +18,7 @@ every team because it is configuration, not habit.
 
 | Persona | Pain today | What changes | Proof point in the demo |
 |---|---|---|---|
-| Platform / release engineering | Release practice is a wiki page; every team does it differently | One release policy governs every flag release in the project; progressive and guarded rollouts become the default, not the exception | The same policy ran both acts; the SE never configured a rollout |
+| Platform / release engineering | Release practice is a wiki page; every team does it differently | One default release plan governs every flag release in the project; progressive and guarded rollouts become the default, not the exception | The same policy ran both acts; the SE never configured a rollout |
 | Engineering leads | Flag hygiene is toil: wiring, tests, cleanup; reviewers police conventions | The app does the wiring and the tests, following the repo's own conventions; reviewers approve a plan | Vega's commit: helper, fallback, both test states, per `CLAUDE.md` |
 | SRE / on-call | Bad releases are caught by humans watching dashboards, often late | Guardrail metrics are attached by policy; regression means automatic rollback within minutes | Act 2: rollback about 3 minutes after the release started, no human in the loop |
 | Product | Risky changes ship all-or-nothing, or sit behind a flag nobody turns on | Every change ships dark and is released on a schedule with a safety net; the PR records the plan | The plan comment and release configuration on every PR |
@@ -111,8 +111,8 @@ show gold only until another flag starts rolling. The tape still shows act
 1's flag at 100%, green, "landed".
 
 **The app reacted to my PR but never posted a plan.**
-Account-wide auto-flagging is off. It's one switch for the whole account at
-Settings > Release autopilot, and someone else can flip it. Turn it on, then
+Auto-flag is off for the project or the repository (Project settings >
+Automations), or the pull request is a draft. Turn it on, then
 `@launchdarkly plan` on the PR.
 
 **Can I show a different app?**

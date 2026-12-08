@@ -2,7 +2,7 @@
 schemaVersion: 1
 slug: flight-deck
 name: Flight Deck
-summary: Release AutoPilot live. The GitHub App flags a pull request, then a guarded release rolls out passenger by passenger or rolls back.
+summary: Release Autopilot live. The GitHub App flags a pull request, then a guarded release rolls out passenger by passenger or rolls back.
 owners:
   - kcochran@launchdarkly.com
 tags: [release-automation, guarded-rollouts, feature-management]
@@ -58,13 +58,13 @@ runtime:
       secrets:
         # Owner-set at /demos/flight-deck/manage. The instance uses the depot's project-writer token
         # (LD_API_TOKEN) where it can; LD_API_KEY, an account-level token, is the fallback for the
-        # calls that token is refused for (metrics, release policy, the Release AutoPilot repo mapping).
+        # calls that token is refused for (metrics, release plans, the repository's Automations switches).
         - LD_API_KEY
 capabilities: []
 launchdarkly:
   # One project per instance, created by the depot with the SE's token and deleted at teardown.
   # The seed is empty on purpose: the GitHub App creates the flags live. The container adds the
-  # guardrail metrics and the release policy (the seed format has neither) and maps its repo.
+  # guardrail metrics and the release plans (the seed format has neither) and maps its repo.
   mode: seed
   seed: ./ld/seed.json
   apiToken: project-writer

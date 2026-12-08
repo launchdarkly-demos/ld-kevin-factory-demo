@@ -1,6 +1,6 @@
 /**
  * Passenger factory. Each passenger is a unique LaunchDarkly user context with
- * a few attributes a release policy or targeting rule could use.
+ * a few attributes a release plan or targeting rule could use.
  */
 
 const TIERS = ["basic", "basic", "basic", "basic", "plus", "plus", "elite"];

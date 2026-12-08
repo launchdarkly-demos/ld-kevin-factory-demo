@@ -1,6 +1,8 @@
 # Flight Deck: design sketch
 
-A demo of LaunchDarkly Release AutoPilot (the GitHub App's auto-flagging and
+> **Superseded in part (2026-12-08).** The design stands; the product names and setup steps here are from October 2026. Release policies are now environment and flag release plans, settings live at Project settings > Automations, and the repository must be private. See "Changed since this kit was written" in [docs/enablement/README.md](enablement/README.md).
+
+A demo of LaunchDarkly Release Autopilot (the GitHub App's auto-flagging and
 auto-releasing) built around an airport operations app whose live view *is* the
 visualization. You open a pull request against this repo, the GitHub App wraps
 the change in a flag, you merge, and the app's own screen shows autopilot

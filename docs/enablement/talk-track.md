@@ -17,17 +17,17 @@ state.
 after the merge. Someone has to remember to create the flag, wire it, write
 the flag-off test, decide how to roll it out, watch the dashboards, and pull
 it back if something breaks. That's a dozen small decisions per change, made
-differently by every engineer. Release AutoPilot moves those decisions into
+differently by every engineer. Release Autopilot moves those decisions into
 two places: a GitHub App that does the wiring in the pull request, and a
-release policy the platform team writes once. Let me show you what it looks
+release plan the platform team writes once. Let me show you what it looks
 like from the developer's seat."
 
-**Do.** Show the deck at TAXI, empty tape. Show the policy in LaunchDarkly:
-Project settings, Release settings, "Release AutoPilot Demo". Read it aloud:
+**Do.** Show the deck at TAXI, empty tape. Show the environment release plan in LaunchDarkly:
+Project settings, Release settings, "Release Autopilot Demo". Read it aloud:
 guarded release, 10% then 25% then 50% then everyone, watching boarding time
 and missed boardings, automatic rollback.
 
-**They see.** The baseline floor and the policy that will govern both acts.
+**They see.** The baseline floor and the release plan that will govern both acts.
 
 ## Act 1: a change that should land (12 minutes live, or pre-merged)
 

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { launchConfig, launchId, repoName, releasePolicy, METRICS } from "../lib/launch.mjs";
+import { launchConfig, launchId, repoName, environmentReleasePlan, flagReleasePlan, ENV_PLAN_KEY, METRICS } from "../lib/launch.mjs";
 
 test("a launch is provisioned only when the depot id, both tokens and the project are present", () => {
   const off = launchConfig({});
@@ -27,15 +27,26 @@ test("the launch id becomes a safe repo name, and FLIGHT_DECK_LAUNCH_ID override
   assert.equal(tmpl.repo, "acme/ld-flight-deck-x");
 });
 
-test("the release policy mirrors the demo runbook: guarded, 10%/1m, 25%/1m, 50%/2m, auto-rollback on both metrics", () => {
-  const p = releasePolicy("production");
-  assert.equal(p.releaseMethod, "guarded-release");
-  assert.deepEqual(p.scope.environmentKeys, ["production"]);
-  assert.deepEqual(p.guardedReleaseConfig.metricKeys, METRICS.map((m) => m.key));
-  assert.equal(p.guardedReleaseConfig.rollbackOnRegression, true);
+test("the environment release plan mirrors the demo runbook: guarded, 10%/1m, 25%/1m, 50%/2m, auto-rollback on both metrics", () => {
+  const p = environmentReleasePlan();
+  assert.equal(p.key, ENV_PLAN_KEY);
+  assert.equal(p.releaseMethod, "progressive_release");
+  const r = p.progressiveRelease;
+  assert.equal(r.randomizationUnit, "user");
+  assert.equal(r.advancementMode, "automatic");
+  assert.deepEqual(Object.keys(r.metrics), METRICS.map((m) => m.key));
+  assert.ok(Object.values(r.metrics).every((m) => m.autoRollback === true && m.isGroup === false));
+  assert.equal(r.phases.length, 1);
+  // The API rejects a phase without the randomization-unit clause.
+  assert.deepEqual(r.phases[0].clauses, [{ contextKind: "user", attribute: "kind", op: "in", values: ["user"], negate: false }]);
   assert.deepEqual(
-    p.guardedReleaseConfig.stages.map((s) => [s.allocation, s.durationMillis]),
+    r.phases[0].steps.map((s) => [s.allocation, s.durationMillis]),
     [[10000, 60000], [25000, 60000], [50000, 120000]],
   );
-  assert.ok(p.guardedReleaseConfig.stages.every((s) => s.allocation <= 50000), "a step cannot exceed 50% when metrics are attached");
+});
+
+test("the flag release plan is the project default and releases to one environment when the merged code evaluates the flag", () => {
+  const p = flagReleasePlan("production");
+  assert.equal(p.default, true);
+  assert.deepEqual(p.environments, [{ environmentKey: "production", environmentReleasePlanKey: ENV_PLAN_KEY, triggerType: "flag_eval" }]);
 });

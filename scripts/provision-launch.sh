@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Provision (or tear down) a disposable Flight Deck launch: a GitHub repo
 # created from the template, a LaunchDarkly project with the two guardrail
-# metrics and the guarded release policy, and the Release AutoPilot mapping
+# metrics and the release plans, and the Release Autopilot mapping
 # between the two. Everything the Demo Depot would do at launch and teardown.
 #
 #   scripts/provision-launch.sh <launch-id>              create
@@ -9,15 +9,16 @@
 #
 # Needs: gh (logged in, SAML-authorised for the org), curl, LD_API_KEY in .env
 # or the environment (admin or a role allowed to create projects and write
-# account factory settings). Prints the env the container needs at the end.
+# account automation settings). Prints the env the container needs at the end.
 #
 # The mapping calls are not in the public API reference. They were captured
-# from Settings > Release autopilot on 2026-10-21 and need `LD-API-Version: beta`:
-#   GET    /api/v2/account/factory-settings            account switches
-#   GET    /api/v2/account/factory-settings/repos      every repo -> project mapping
-#   PATCH  /api/v2/account/factory-settings/repos/{githubRepoId}
+# from the settings UI (now Project settings > Automations) and need
+# `LD-API-Version: beta`. The older /account/factory-settings path still answers.
+#   GET    /api/v2/account/automation-settings            account switches
+#   GET    /api/v2/account/automation-settings/repos      every repo -> project mapping
+#   PATCH  /api/v2/account/automation-settings/repos/{githubRepoId}
 #          {"projectKey": "...", "autoFlagging": {"enabled": true}, "autoReleasing": {"enabled": true}}
-#   DELETE /api/v2/account/factory-settings/repos/{githubRepoId}
+#   DELETE /api/v2/account/automation-settings/repos/{githubRepoId}
 set -euo pipefail
 
 TEMPLATE="${FLIGHT_DECK_TEMPLATE_REPO:-launchdarkly-demos/ld-kevin-factory-demo}"
@@ -54,7 +55,7 @@ if [ "$TEARDOWN" = 1 ]; then
   REPO_ID="$(gh api "repos/$REPO" --jq .id 2>/dev/null || true)"
   if [ -n "$REPO_ID" ]; then
     echo "  unmapping repo $REPO_ID"
-    ld DELETE "/api/v2/account/factory-settings/repos/$REPO_ID" >/dev/null || { echo "  unmap failed" >&2; FAILED=1; }
+    ld DELETE "/api/v2/account/automation-settings/repos/$REPO_ID" >/dev/null || { echo "  unmap failed" >&2; FAILED=1; }
   else
     echo "  repo $REPO not found on GitHub (already deleted?)"
   fi
@@ -70,8 +71,8 @@ if [ "$TEARDOWN" = 1 ]; then
 fi
 
 echo "== Creating $REPO from $TEMPLATE"
-VIS="$(gh api "repos/$TEMPLATE" --jq .visibility)"
-gh repo create "$REPO" --template "$TEMPLATE" "--$VIS" --description "Flight Deck launch $ID (disposable)" >/dev/null
+# Always private: Release Autopilot does not run in public repositories.
+gh repo create "$REPO" --template "$TEMPLATE" --private --description "Flight Deck launch $ID (disposable)" >/dev/null
 for _ in 1 2 3 4 5 6; do
   REPO_ID="$(gh api "repos/$REPO" --jq .id 2>/dev/null || true)"
   [ -n "$REPO_ID" ] && gh api "repos/$REPO/commits?per_page=1" --jq '.[0].sha' >/dev/null 2>&1 && break
@@ -86,11 +87,15 @@ echo "== Metrics"
 ld POST "/api/v2/metrics/$PROJECT" '{"key":"boarding-time-ms","name":"Boarding time","kind":"custom","eventKey":"boarding-time-ms","isNumeric":true,"unit":"ms","successCriteria":"LowerThanBaseline","randomizationUnits":["user"],"unitAggregationType":"average","analysisType":"mean","eventDefault":{"disabled":true},"description":"Gate-to-seat time per boarded passenger, in simulated milliseconds. Lower is better."}' >/dev/null
 ld POST "/api/v2/metrics/$PROJECT" '{"key":"missed-boarding","name":"Missed boarding","kind":"custom","eventKey":"missed-boarding","isNumeric":false,"successCriteria":"LowerThanBaseline","randomizationUnits":["user"],"unitAggregationType":"average","analysisType":"mean","eventDefault":{"disabled":false,"value":0},"description":"Passenger arrived at the gate after the door closed. Lower is better."}' >/dev/null
 
-echo "== Release policy (guarded, 10%/1m, 25%/1m, 50%/2m, auto-rollback)"
-ld POST "/api/v2/projects/$PROJECT/release-policies" '{"key":"release-auto-pilot-demo","name":"Release AutoPilot Demo","releaseMethod":"guarded-release","scope":{"environmentKeys":["production"]},"guardedReleaseConfig":{"metricKeys":["boarding-time-ms","missed-boarding"],"rollbackOnRegression":true,"rolloutContextKindKey":"user","stages":[{"allocation":10000,"durationMillis":60000},{"allocation":25000,"durationMillis":60000},{"allocation":50000,"durationMillis":120000}]}}' >/dev/null
+echo "== Environment release plan (guarded, 10%/1m, 25%/1m, 50%/2m, auto-rollback), set as Production's default"
+ld POST "/api/v2/projects/$PROJECT/environments/production/release-plans" '{"key":"release-auto-pilot-demo","name":"Release Autopilot Demo","releaseMethod":"progressive_release","progressiveRelease":{"randomizationUnit":"user","advancementMode":"automatic","cleanupBehavior":"remove_rules_and_update_default_rule","phases":[{"clauses":[{"contextKind":"user","attribute":"kind","op":"in","values":["user"],"negate":false}],"steps":[{"allocation":10000,"durationMillis":60000},{"allocation":25000,"durationMillis":60000},{"allocation":50000,"durationMillis":120000}]}],"metrics":{"boarding-time-ms":{"isGroup":false,"autoRollback":true},"missed-boarding":{"isGroup":false,"autoRollback":true}}}}' >/dev/null
+ld PUT "/api/v2/projects/$PROJECT/environments/production/default-release-plan" '{"key":"release-auto-pilot-demo"}' >/dev/null
 
-echo "== Mapping $REPO -> $PROJECT (Release AutoPilot)"
-ld PATCH "/api/v2/account/factory-settings/repos/$REPO_ID" "{\"projectKey\":\"$PROJECT\",\"autoFlagging\":{\"enabled\":true},\"autoReleasing\":{\"enabled\":true}}" >/dev/null
+echo "== Flag release plan (project default: Production, starts when the merged code evaluates the flag)"
+ld POST "/api/v2/projects/$PROJECT/flag-release-plans" '{"key":"flight-deck","name":"Flight Deck","executionMode":"sequential","default":true,"environments":[{"environmentKey":"production","environmentReleasePlanKey":"release-auto-pilot-demo","triggerType":"flag_eval"}]}' >/dev/null
+
+echo "== Mapping $REPO -> $PROJECT (Release Autopilot)"
+ld PATCH "/api/v2/account/automation-settings/repos/$REPO_ID" "{\"projectKey\":\"$PROJECT\",\"autoFlagging\":{\"enabled\":true},\"autoReleasing\":{\"enabled\":true}}" >/dev/null
 
 cat <<EOF
 

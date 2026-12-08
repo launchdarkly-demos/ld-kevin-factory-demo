@@ -21,12 +21,18 @@ not getting caught out in front of a room.
 
 ## One hour before
 
-- [ ] Settings > Release autopilot: the **Account-wide** auto-flagging and
-      auto-releasing switches are on, and the repo row is mapped. The switch is
-      shared by everyone on the account; it has been turned off under us once.
+- [ ] Project settings > Automations: the project's **Auto-flag** and
+      **Auto-release** switches are on, and so are the repository's own
+      switches under each. Settings are per project now; there is no
+      account-wide switch for someone else to turn off.
+- [ ] Project settings > Release settings: Production has a default
+      environment release plan and the project has a default flag release
+      plan. Auto-release does not start without both.
+- [ ] The repository is private, and your GitHub identity is authorized
+      (Automations > Authorize GitHub).
 - [ ] Browser tabs, in order: the deck (full screen on the shared display),
       the repo's pull requests page, the flag list in LaunchDarkly, the
-      release policy.
+      environment release plan.
 - [ ] No terminal needed: every step is in the Operate menu. If you prefer
       the scripts, a terminal in the repo on `main`, font large enough to
       read from the back.
@@ -41,8 +47,8 @@ not getting caught out in front of a room.
 
 | Symptom | Cause | Fix | Time |
 |---|---|---|---|
-| App never reacts to the PR (no 👀 in 2 minutes) | Repo not mapped, or app install changed | Settings > Release autopilot: check the repo row shows auto-flagging and auto-releasing on | 1 min |
-| App reacts (👀 then 🚀) but never posts a plan | Account-wide auto-flagging is switched off (Settings > Release autopilot, "Account-wide" row). The switch is shared across the whole account; someone else can turn it off | Turn account-wide auto-flagging back on, then `@launchdarkly plan` on the PR. Check this switch in the hour-before list | 1 min |
+| App never reacts to the PR (no 👀 in 2 minutes) | Repo switches off, repo public, PR is a draft, or app install changed | Project settings > Automations: check Auto-flag and Auto-release are on for the project and the repo; `@launchdarkly plan` for a draft | 1 min |
+| App reacts (👀 then 🚀) but never posts a plan | Auto-flag is switched off for the project (Project settings > Automations; before November 2026 this was an account-wide switch). The switch is shared across the whole account; someone else can turn it off | Turn account-wide auto-flagging back on, then `@launchdarkly plan` on the PR. Check this switch in the hour-before list | 1 min |
 | "LaunchDarkly suggests no changes" | Classifier found nothing to protect | Reply `@launchdarkly refine gate this behind a boolean flag per CLAUDE.md`; plan arrives in ~90 s. Say "judgment, not a regex" | 2 min |
 | App asks a question instead of planning | Its policy lookup failed | Reply `@launchdarkly` and name the policy and environment; it replans | 2 min |
 | Tape stays empty 30 s after merge | Deck has not self-deployed yet, or cannot (banner says why: not on `main`, or local changes) | Wait for "restarting on the new code" in the flight log, or Operate > Redeploy (`scripts/deploy.sh`) | 30 s |

@@ -16,10 +16,11 @@ the GitHub side itself:
 
 1. **Start** (`docker-entrypoint.sh` → `scripts/launch.mjs provision`): when
    `DD_INSTANCE_ID`, `GITHUB_TOKEN` (launch parameter, `secret: true`) and
-   `LD_API_KEY` (owner demo secret, account level; the depot's project-writer token gets HTTP 403 on metrics and policies) are present, create
-   `ld-flight-deck-<instance id>` from the template in the same org (or find
-   it after a restart), add the two metrics and the release policy to the
-   injected project (409 = already there), and PATCH the mapping. It prints
+   `LD_API_KEY` (owner demo secret, account level; the depot's project-writer token got HTTP 403 on metrics) are present, create
+   `ld-flight-deck-<instance id>` from the template in the same org, always private (or find
+   it after a restart), add the two metrics, the environment release plan (set as Production's
+   default) and the default flag release plan to the injected project
+   (409 = already there), and PATCH the mapping. It prints
    `GITHUB_REPO` and `FLIGHT_DECK_LAUNCH_TEARDOWN=1` for the entrypoint,
    which then clones `main` and runs it with self-deploy on. If any input is
    missing (a verification run, a laptop) the step is skipped and the baked
@@ -42,34 +43,56 @@ cleaning up a launch whose container never stopped cleanly.
 
 Why `LD_API_KEY` is a demo secret rather than the injected token: the
 injected `LD_API_TOKEN` is a project writer and is refused (HTTP 403) when
-creating metrics and release policies, and the Release AutoPilot mapping
-lives in account factory settings outside any project. Every call tries the
+creating metrics, and the Release Autopilot mapping is stored in account
+automation settings outside any project (whether it accepts the release-plan
+calls is untested; the fallback covers them either way). Every call tries the
 injected token first and falls back to the account key; the launch log says
 which one worked. The Operate PIN (`FLIGHT_DECK_OPS_TOKEN`) is a launch
 parameter the SE chooses, not an owner secret, because the SE has to know it.
 
 ## The mapping API
 
-Not in the public API reference. Captured from Settings > Release autopilot
-on 2026-10-21. Every call needs the header `LD-API-Version: beta`.
+Not in the public API reference. Captured from the settings UI on 2026-10-21
+and re-read on 2026-12-08, when the UI had moved to Project settings >
+Automations and the path had been renamed from `factory-settings` to
+`automation-settings` (the old path still answers). Every call needs the
+header `LD-API-Version: beta`. The PATCH and DELETE have not been re-run since
+the rename.
 
 | Call | Body | Notes |
 |---|---|---|
-| `GET /api/v2/account/factory-settings` | | Account-wide switches: `autoFlagging.enabled`, `autoReleasing.enabled`, `autoCleanup`, `version`. |
-| `GET /api/v2/account/factory-settings/repos` | | Array of mappings: `githubRepoId` (numeric GitHub id), `projectId`, `projectKey`, per-repo `autoFlagging`/`autoReleasing` with `enabledOverride`, `version`. |
-| `PATCH /api/v2/account/factory-settings/repos/{githubRepoId}` | `{"projectKey":"…","autoFlagging":{"enabled":true},"autoReleasing":{"enabled":true}}` | Creates or updates the mapping. Returns the mapping. The UI sends exactly this on Save. |
-| `DELETE /api/v2/account/factory-settings/repos/{githubRepoId}` | | Removes the mapping (inferred from the resource shape; not yet exercised). |
+| `GET /api/v2/account/automation-settings` | | Account-wide switches: `autoFlagging.enabled`, `autoReleasing.enabled`, `autoCleanup`, `version`. |
+| `GET /api/v2/account/automation-settings/repos` | | Array of mappings: `githubRepoId` (numeric GitHub id), `projectId`, `projectKey`, per-repo `autoFlagging`/`autoReleasing` with `enabledOverride`, `version`. |
+| `PATCH /api/v2/account/automation-settings/repos/{githubRepoId}` | `{"projectKey":"…","autoFlagging":{"enabled":true},"autoReleasing":{"enabled":true}}` | Creates or updates the mapping. Returns the mapping. The UI sends exactly this on Save. |
+| `DELETE /api/v2/account/automation-settings/repos/{githubRepoId}` | | Removes the mapping (inferred from the resource shape; not yet exercised). |
 
 The GitHub repo id comes from `gh api repos/<owner>/<name> --jq .id`. The UI's
 repo picker lists every repo the App installation can see; it did not issue a
 visible request for that list, so the picker source is unknown and not
 needed.
 
-Release policies use `POST /api/v2/projects/{key}/release-policies` (beta)
-with the shape in `scripts/provision-launch.sh`; metrics use the public
+Each mapping now also carries `autoCleanup`, and each capability has
+`approvalRequired` beside `enabled`/`enabledOverride`.
+
+## The release plan API
+
+Release policies are gone: `/api/v2/projects/{key}/release-policies` answers
+403 "deprecated and no longer available", and existing policies were migrated
+to environment release plans (not as defaults). These are in the OpenAPI spec
+(beta):
+
+| Call | Notes |
+|---|---|
+| `POST /api/v2/projects/{key}/environments/{env}/release-plans` | Steps, metrics and rollback for one environment. Shape: `environmentReleasePlan()` in `lib/launch.mjs`. Every phase needs the clause `kind in [<randomization unit>]`. |
+| `PUT /api/v2/projects/{key}/environments/{env}/default-release-plan` `{"key":"…"}` | Makes it the environment's default. Idempotent. |
+| `POST /api/v2/projects/{key}/flag-release-plans` | Ordered environments, each with `environmentReleasePlanKey` and `triggerType` (`flag_eval`, `webhook`, `manual`, `promotion`). `default: true` is a 400 if the project already has a default. Shape: `flagReleasePlan()`. |
+| `POST /api/v2/projects/{key}/automated-rollout-configs/signal-deploy` | The `webhook` trigger's deploy signal (`repoFullName`, `environmentKey`, `deploymentTrigger` = merge commit). Not used by the demo. |
+
+The GETs were run against the demo project on 2026-12-08; the writes are
+taken from the spec and have not been run yet. Metrics use the public
 `POST /api/v2/metrics/{key}`.
 
-## Verified on 2026-10-21
+## Verified on 2026-10-21 (before the November 2026 product changes)
 
 - `gh repo create --template` produced `launchdarkly-demos/ld-flight-deck-launch-01`
   with a single "Initial commit" (id 1429205827).

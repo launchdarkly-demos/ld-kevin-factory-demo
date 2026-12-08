@@ -1,4 +1,4 @@
-# Release AutoPilot: SE enablement program
+# Release Autopilot: SE enablement program
 
 A 60-minute session plus one supervised practice run, built around the Flight
 Deck demo in this repo. The goal is narrow: every SE can explain what Release
@@ -17,14 +17,14 @@ The demo itself is documented in [../demo-runbook.md](../demo-runbook.md); the
 product findings behind the talk track are in
 [../factory-release-trigger-report.md](../factory-release-trigger-report.md).
 
-## What Release AutoPilot is, in one paragraph
+## What Release Autopilot is, in one paragraph
 
 A LaunchDarkly GitHub App that watches pull requests. For a user-facing
 change it proposes a feature flag, and on approval it creates the flag (off),
 pushes a commit that wraps the change behind it with tests for both states,
-and records a release plan that follows the project's release policy. After
-the code is deployed and the flag is turned on, the release runs itself: a
-guarded rollout through the policy's steps, watching the policy's metrics,
+and records a release that follows the project's default flag release plan.
+After the code is merged and deployed, the release runs itself: a guarded
+rollout through the environment release plan's steps, watching its metrics,
 rolling back automatically if one regresses. Flags live in LaunchDarkly, the
 code lives in the customer's repo, and the release practice lives in a policy
 the platform team owns.
@@ -51,7 +51,7 @@ act 2 only, about 12 minutes, which leaves room for questions.
 
 1. Read the one-paragraph description above and [value-drivers.md](value-drivers.md) through the pitch.
 2. Open the demo repo and read one of the merged PRs end to end: the app's
-   plan comment, the approval, the "Plan applied" comment, and Vega's commit.
+   plan comment, the approval, the "Plan applied" comment, and the App's commit.
    That conversation is the product.
 3. Watch the README animation once.
 
@@ -72,3 +72,24 @@ uses the certification checklist in the runbook. Sign-off requires:
   when the demo changes, change these in the same commit.
 - Numbers in the talk track are observed timings from October 2026 runs.
   Re-time after any policy or app change.
+
+## Changed since this kit was written (inspected 2026-12-08)
+
+The kit was written against the October 2026 alpha. The product has moved;
+the pages here are updated for names and navigation, but the beats marked
+below describe behaviour that has not been rehearsed since.
+
+| Then | Now |
+|---|---|
+| "Release AutoPilot" | "Release Autopilot": auto-flag (beta), auto-release, auto-cleanup, auto-archive (beta) |
+| Account-wide switches at Settings > Release autopilot | Per project, at Project settings > Automations, with a switch per repository under each capability |
+| One release policy per project | An **environment release plan** (steps, metrics, rollback, per environment) plus a **flag release plan** (which environments, in what order, what starts each). Both need a default. Release policies and their API are gone. |
+| Release started when the engineer turned the flag on | Each environment has a trigger: `flag_eval` (after merge, when the deployed code evaluates the flag), `webhook` (a deploy signal from CI), `manual`, or `promotion`. The demo uses `flag_eval`. |
+| `approve`, `refine`, `plan`, `replan`, `revert`, `help` | Also `approve flag`, `approve release`, `reject`, `claim`, `feedback`. The PR author owns the PR; anyone else posts `claim` first. |
+| Any repository | Private repositories only |
+| | Proposals carry a confidence and a risk level |
+
+Not yet rehearsed: talk track block 1c and 2c ("the handoff is one switch")
+and the "Fully automatic" caveat. If the release now starts by itself after
+merge, the handoff line becomes "the merge is the handoff"; rewrite those
+beats after one live run.

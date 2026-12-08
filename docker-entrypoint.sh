@@ -2,10 +2,10 @@
 # Flight Deck container start: provision, run, supervise, tear down.
 #
 # In Demo Depot every instance gets its own LaunchDarkly project and keys, but
-# Release AutoPilot also needs a GitHub repository mapped to that project. With
+# Release Autopilot also needs a GitHub repository mapped to that project. With
 # DD_INSTANCE_ID, GITHUB_TOKEN and LD_API_KEY present, scripts/launch.mjs
 # creates (or finds) this launch's repo from the template, adds the guardrail
-# metrics and the release policy to the project, maps the repo, and hands the
+# metrics and the release plans to the project, maps the repo, and hands the
 # repo name back as GITHUB_REPO. Without those inputs (a verification run, a
 # laptop) it does nothing and the ordinary path applies.
 #

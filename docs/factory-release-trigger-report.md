@@ -1,5 +1,7 @@
 # Release AutoPilot: what starts the release after merge
 
+> **Superseded in part (2026-12-08).** This records the October 2026 alpha, where turning the flag on was what started the release. Releases now start from a per-environment trigger in the flag release plan (`flag_eval` by default: after merge, when the deployed code evaluates the flag), and release policies have been replaced by release plans. See "Changed since this kit was written" in [docs/enablement/README.md](enablement/README.md).
+
 Notes from the Flight Deck demo build, 2026-10-14. Two dry runs through the
 GitHub App, one stall, one answer.
 

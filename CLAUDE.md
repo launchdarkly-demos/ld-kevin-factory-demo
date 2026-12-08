@@ -45,7 +45,7 @@ and the tests simple.
    with a unique key per passenger and the attributes `bags`, `tier`, `region`,
    and `loyaltyYears`.
 5. **Metric events go through `track()`** from the same helper. The two metrics
-   the release policy watches already exist: `boarding-time-ms` (numeric,
+   the release plan watches already exist: `boarding-time-ms` (numeric,
    emitted when a passenger boards) and `missed-boarding` (occurrence, emitted
    when a passenger arrives after the door closes). New features normally need
    no new events.
